@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Scan Code | {{ app_name }}{% endblock %}
+{% block page_title %}Scan Source Code{% endblock %}
+
+{% block content %}
+<div class="page-intro-row">
+  <div>
+    <p class="section-kicker">CODE ANALYSIS</p>
+    <h2 class="section-title">Upload source code for security scanning</h2>
+    <p class="section-subtitle">SecureCode AI performs static analysis only. Your file is analyzed for vulnerabilities and is never executed. Python files get deep scan (Bandit + AST); other supported languages use rule-based static checks.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">UPLOAD</p>
+          <h3 class="panel-title">Source File Scanner</h3>
+        </div>
+        <span class="panel-badge"><i class="bi bi-file-earmark-code"></i></span>
+      </div>
+
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm" class="upload-form">
+        <div class="upload-dropzone" id="dropzone">
+          <input type="file" name="source_file" id="source_file" accept=".py,.js,.php,.java" class="upload-input" required>
+          <div class="dropzone-content">
+            <div class="dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+            <h4 class="dropzone-title">Drop your source code file here</h4>
+            <p class="dropzone-text">or click to browse from your computer</p>
+            <p class="dropzone-meta">Allowed: <strong>{{ allowed_exts }}</strong> &nbsp;|&nbsp; Max size: <strong>1 MB</strong></p>
+            <div class="selected-file" id="selectedFile" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="upload-actions">
+          <button type="submit" class="btn btn-accent" id="scanBtn">
+            <i class="bi bi-shield-check me-2"></i>Start Security Scan
+          </button>
+          <p class="upload-note"><i class="bi bi-lock"></i> Static analysis only. No code execution.</p>
+        </div>
+      </form>
+
+      <div class="scan-progress d-none" id="scanProgress">
+        <div class="scan-progress-inner">
+          <div class="spinner-border text-info spinner-border-sm" role="status" aria-hidden="true"></div>
+          <div>
+            <p class="scan-progress-title">Scanning source code...</p>
+            <p class="scan-progress-text">Running static security checks (Python: Bandit + AST; others: rule-based checks).</p>
+          </div>
+        </div>
+        <div class="progress app-progress mt-3">
+          <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel-card mb-3">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">DETECTION SCOPE</p>
+          <h3 class="panel-title">What this scanner checks</h3>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li><i class="bi bi-bug"></i><span>Hardcoded passwords, API keys, and secrets</span></li>
+        <li><i class="bi bi-database-exclamation"></i><span>Potential SQL injection / unsafe query construction</span></li>
+        <li><i class="bi bi-terminal-x"></i><span>Unsafe <code>eval()</code> / <code>exec()</code> usage</span></li>
+        <li><i class="bi bi-cpu"></i><span>Insecure command execution (subprocess / OS commands)</span></li>
+        <li><i class="bi bi-key"></i><span>Weak cryptographic hash algorithms (MD5/SHA1)</span></li>
+        <li><i class="bi bi-toggles"></i><span>Debug mode / risky config patterns</span></li>
+        <li><i class="bi bi-file-earmark-lock"></i><span>Insecure temporary file usage (Python deep scan)</span></li>
+      </ul>
+      <p class="text-muted-soft small px-4 pb-3 mb-0"><strong>Coverage:</strong> Python = deep scan (Bandit + AST). JavaScript/PHP/Java = rule-based static checks (prototype).</p>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">SAFE TESTING</p>
+          <h3 class="panel-title">Try sample files</h3>
+        </div>
+      </div>
+      <p class="text-muted-soft mb-3 small">Use the included sample files in the project folder to test detection behavior:</p>
+      <div class="sample-file-card">
+        <div class="sample-file-icon bad"><i class="bi bi-file-earmark-code"></i></div>
+        <div>
+          <p class="sample-file-name">sample_files/vulnerable_sample.py</p>
+          <p class="sample-file-desc">Contains intentional insecure patterns for testing.</p>
+        </div>
+      </div>
+      <div class="sample-file-card mb-0">
+        <div class="sample-file-icon good"><i class="bi bi-file-earmark-check"></i></div>
+        <div>
+          <p class="sample-file-name">sample_files/secure_sample.py</p>
+          <p class="sample-file-desc">Uses safer coding patterns for comparison.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

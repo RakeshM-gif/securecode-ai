@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Settings | {{ app_name }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-intro-row">
+  <div>
+    <p class="section-kicker">ACCOUNT & APP</p>
+    <h2 class="section-title">Settings</h2>
+    <p class="section-subtitle">Manage your profile, update your password, and view application information.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel-card mb-4">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">PROFILE</p>
+          <h3 class="panel-title">User Profile</h3>
+        </div>
+        <span class="panel-badge"><i class="bi bi-person"></i></span>
+      </div>
+      <div class="profile-block">
+        <div class="profile-avatar">{{ user['username'][0] | upper }}</div>
+        <div>
+          <p class="profile-name">{{ user['username'] }}</p>
+          <p class="profile-email">{{ user['email'] }}</p>
+        </div>
+      </div>
+      <div class="info-list">
+        <div class="info-row">
+          <span class="info-label">Username</span>
+          <span class="info-value">{{ user['username'] }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ user['email'] }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Account Created</span>
+          <span class="info-value">{{ user['created_at'] | format_dt }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Role</span>
+          <span class="info-value">Security Analyst (Student/User)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">APPLICATION</p>
+          <h3 class="panel-title">About SecureCode AI</h3>
+        </div>
+      </div>
+      <div class="info-list">
+        <div class="info-row">
+          <span class="info-label">Application</span>
+          <span class="info-value">SecureCode AI</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Version</span>
+          <span class="info-value">1.0.0 (Prototype)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Analysis Engine</span>
+          <span class="info-value">Python: Bandit + AST | Others: Rule-based static checks</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Supported Files</span>
+          <span class="info-value">.py, .js, .php, .java</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Security Mode</span>
+          <span class="info-value"><span class="status-pill status-completed"><span class="dot"></span>Static Analysis Only</span></span>
+        </div>
+      </div>
+      <div class="mt-3">
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger-soft">
+          <i class="bi bi-box-arrow-right me-2"></i>Logout
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">SECURITY</p>
+          <h3 class="panel-title">Change Password</h3>
+        </div>
+        <span class="panel-badge"><i class="bi bi-shield-lock"></i></span>
+      </div>
+      <form method="POST" action="{{ url_for('settings') }}" class="settings-form">
+        <input type="hidden" name="action" value="change_password">
+        <div class="mb-3">
+          <label for="current_password" class="form-label">Current Password</label>
+          <input type="password" class="form-control app-input" id="current_password" name="current_password" required autocomplete="current-password">
+        </div>
+        <div class="mb-3">
+          <label for="new_password" class="form-label">New Password</label>
+          <input type="password" class="form-control app-input" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
+          <div class="form-hint">Minimum 8 characters.</div>
+        </div>
+        <div class="mb-3">
+          <label for="confirm_password" class="form-label">Confirm New Password</label>
+          <input type="password" class="form-control app-input" id="confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-accent"><i class="bi bi-check2-circle me-2"></i>Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Scan Results #{{ scan['id'] }} | {{ app_name }}{% endblock %}
+{% block page_title %}Scan Results{% endblock %}
+
+{% block content %}
+<div class="page-intro-row">
+  <div>
+    <p class="section-kicker">SCAN REPORT</p>
+    <h2 class="section-title">Scan #{{ scan['id'] }} — {{ scan['filename'] }}</h2>
+    <p class="section-subtitle">Scanned on {{ scan['scan_date'] | format_dt }}. Static analysis results (Python: Bandit + AST rules; other supported files: rule-based checks). Manual review is still recommended.</p>
+  </div>
+  <div class="page-intro-actions">
+    <a href="{{ url_for('download_report', scan_id=scan['id']) }}" class="btn btn-accent">
+      <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF Report
+    </a>
+    <a href="{{ url_for('upload') }}" class="btn btn-outline-accent">
+      <i class="bi bi-plus-lg me-2"></i>New Scan
+    </a>
+  </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card">
+      <span class="mini-stat-label">Total</span>
+      <span class="mini-stat-value">{{ summary.total }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card mini-stat-critical">
+      <span class="mini-stat-label">Critical</span>
+      <span class="mini-stat-value">{{ summary.critical }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card mini-stat-high">
+      <span class="mini-stat-label">High</span>
+      <span class="mini-stat-value">{{ summary.high }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card mini-stat-medium">
+      <span class="mini-stat-label">Medium</span>
+      <span class="mini-stat-value">{{ summary.medium }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card mini-stat-low">
+      <span class="mini-stat-label">Low</span>
+      <span class="mini-stat-value">{{ summary.low }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="mini-stat panel-card">
+      <span class="mini-stat-label">Risk Score</span>
+      <span class="mini-stat-value">{{ summary.risk_score }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Assessment -->
+<div class="panel-card mb-4 assessment-card assessment-{{ summary.risk_level|lower }}">
+  <div class="assessment-inner">
+    <div class="assessment-icon">
+      {% if summary.total == 0 %}
+        <i class="bi bi-shield-check"></i>
+      {% elif summary.critical > 0 or summary.high > 0 %}
+        <i class="bi bi-shield-exclamation"></i>
+      {% else %}
+        <i class="bi bi-shield"></i>
+      {% endif %}
+    </div>
+    <div>
+      <p class="panel-kicker mb-1">FINAL SECURITY ASSESSMENT</p>
+      <h3 class="assessment-title">
+        {% if summary.total == 0 %}
+          No Issues Detected by Configured Rules
+        {% else %}
+          {{ summary.risk_level }} Risk Level
+        {% endif %}
+      </h3>
+      <p class="assessment-text mb-0">{{ assessment }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Findings table -->
+<div class="panel-card mb-4">
+  <div class="panel-card-header">
+    <div>
+      <p class="panel-kicker">DETAILED FINDINGS</p>
+      <h3 class="panel-title">Detected Vulnerabilities</h3>
+    </div>
+    <span class="panel-count">{{ findings|length }} finding(s)</span>
+  </div>
+
+  {% if findings %}
+  <div class="table-responsive">
+    <table class="table app-table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Vulnerability</th>
+          <th>Severity</th>
+          <th>Line</th>
+          <th>Source</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in findings %}
+        <tr>
+          <td class="text-muted-soft">{{ loop.index }}</td>
+          <td class="fw-medium">{{ f['vulnerability_name'] }}</td>
+          <td><span class="severity-pill sev-{{ f['severity']|lower }}">{{ f['severity'] }}</span></td>
+          <td><code class="line-code">Line {{ f['line_number'] }}</code></td>
+          <td class="text-muted-soft small">{{ f['source_tool'] }}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-accent" type="button" data-bs-toggle="collapse" data-bs-target="#finding-{{ f['id'] }}" aria-expanded="false" aria-controls="finding-{{ f['id'] }}">
+              View
+            </button>
+          </td>
+        </tr>
+        <tr class="collapse-row">
+          <td colspan="6" class="p-0 border-0">
+            <div class="collapse" id="finding-{{ f['id'] }}">
+              <div class="finding-detail">
+                <div class="finding-detail-grid">
+                  <div class="finding-block">
+                    <p class="finding-label">Vulnerable Code (Line {{ f['line_number'] }})</p>
+                    <pre class="code-block"><code>{{ f['code_snippet'] }}</code></pre>
+                  </div>
+                  <div class="finding-block">
+                    <p class="finding-label">Why This Is Dangerous</p>
+                    <p class="finding-text">{{ f['description'] }}</p>
+                  </div>
+                  <div class="finding-block">
+                    <p class="finding-label">Possible Security Impact</p>
+                    <p class="finding-text">{{ f['impact'] }}</p>
+                  </div>
+                  <div class="finding-block">
+                    <p class="finding-label">Recommended Fix</p>
+                    <p class="finding-text">{{ f['recommendation'] }}</p>
+                  </div>
+                  <div class="finding-block finding-block-full">
+                    <p class="finding-label">Secure Example</p>
+                    <pre class="code-block code-block-safe"><code>{{ f['secure_example'] }}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-inline empty-inline-pad">
+    <i class="bi bi-shield-check text-success-soft"></i>
+    <span>No vulnerabilities were detected by the configured Bandit checks and custom AST rules. This does not guarantee the code is completely secure.</span>
+  </div>
+  {% endif %}
+</div>
+
+<div class="d-flex gap-2 flex-wrap">
+  <a href="{{ url_for('history') }}" class="btn btn-outline-accent"><i class="bi bi-clock-history me-2"></i>Back to History</a>
+  <a href="{{ url_for('download_report', scan_id=scan['id']) }}" class="btn btn-accent"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF Report</a>
+</div>
+{% endblock %}

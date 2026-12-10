@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | {{ app_name }}{% endblock %}
+{% block page_title %}Security Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-intro-row">
+  <div>
+    <p class="section-kicker">OVERVIEW</p>
+    <h2 class="section-title">Vulnerability analysis overview</h2>
+    <p class="section-subtitle">Monitor scan activity, risk exposure, and recent findings across uploaded source code files.</p>
+  </div>
+  <div class="page-intro-actions">
+    <a href="{{ url_for('upload') }}" class="btn btn-accent">
+      <i class="bi bi-cloud-arrow-up me-2"></i>New Scan
+    </a>
+  </div>
+</div>
+
+<!-- Stats cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card panel-card">
+      <div class="stat-card-top">
+        <div class="stat-icon stat-icon-blue"><i class="bi bi-file-earmark-code"></i></div>
+        <span class="stat-label">Files Scanned</span>
+      </div>
+      <div class="stat-value">{{ stats['total_scans'] or 0 }}</div>
+      <p class="stat-meta">Total source files analyzed</p>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card panel-card">
+      <div class="stat-card-top">
+        <div class="stat-icon stat-icon-cyan"><i class="bi bi-bug"></i></div>
+        <span class="stat-label">Total Vulnerabilities</span>
+      </div>
+      <div class="stat-value">{{ stats['total_vulnerabilities'] or 0 }}</div>
+      <p class="stat-meta">Detected across all scans</p>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card panel-card">
+      <div class="stat-card-top">
+        <div class="stat-icon stat-icon-red"><i class="bi bi-exclamation-octagon"></i></div>
+        <span class="stat-label">Critical / High</span>
+      </div>
+      <div class="stat-value">{{ (stats['critical_count'] or 0) + (stats['high_count'] or 0) }}</div>
+      <p class="stat-meta"><span class="text-danger-soft">{{ stats['critical_count'] or 0 }} critical</span> &middot; <span class="text-orange-soft">{{ stats['high_count'] or 0 }} high</span></p>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card panel-card">
+      <div class="stat-card-top">
+        <div class="stat-icon stat-icon-amber"><i class="bi bi-shield-exclamation"></i></div>
+        <span class="stat-label">Medium / Low</span>
+      </div>
+      <div class="stat-value">{{ (stats['medium_count'] or 0) + (stats['low_count'] or 0) }}</div>
+      <p class="stat-meta"><span class="text-warning-soft">{{ stats['medium_count'] or 0 }} medium</span> &middot; <span class="text-info-soft">{{ stats['low_count'] or 0 }} low</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Chart -->
+  <div class="col-lg-5">
+    <div class="panel-card h-100">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">ANALYTICS</p>
+          <h3 class="panel-title">Vulnerability Distribution</h3>
+        </div>
+        <span class="panel-badge"><i class="bi bi-pie-chart"></i></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="severityChart" aria-label="Vulnerability severity distribution chart" role="img"></canvas>
+      </div>
+      <div class="chart-legend-custom">
+        <div class="legend-item"><span class="legend-dot" style="background:#dc3545"></span>Critical <strong>{{ stats['critical_count'] or 0 }}</strong></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#fd7e14"></span>High <strong>{{ stats['high_count'] or 0 }}</strong></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f0c04a"></span>Medium <strong>{{ stats['medium_count'] or 0 }}</strong></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#3dd6d0"></span>Low <strong>{{ stats['low_count'] or 0 }}</strong></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#7f8ea3"></span>Info <strong>{{ stats['info_count'] or 0 }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent scans -->
+  <div class="col-lg-7">
+    <div class="panel-card h-100">
+      <div class="panel-card-header">
+        <div>
+          <p class="panel-kicker">ACTIVITY</p>
+          <h3 class="panel-title">Recent Scan Activity</h3>
+        </div>
+        <a href="{{ url_for('history') }}" class="panel-link">View all <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table app-table mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Date</th>
+              <th>Issues</th>
+              <th>Risk</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if recent_scans %}
+              {% for scan in recent_scans %}
+              <tr>
+                <td>
+                  <div class="file-cell">
+                    <i class="bi bi-file-earmark-code file-cell-icon"></i>
+                    <span class="file-name" title="{{ scan['filename'] }}">{{ scan['filename'] }}</span>
+                  </div>
+                </td>
+                <td class="text-muted-soft">{{ scan['scan_date'] | format_dt }}</td>
+                <td><span class="count-pill">{{ scan['total_vulnerabilities'] }}</span></td>
+                <td>
+                  {% if scan['critical_count'] > 0 %}
+                    <span class="severity-pill sev-critical">Critical</span>
+                  {% elif scan['high_count'] > 0 %}
+                    <span class="severity-pill sev-high">High</span>
+                  {% elif scan['medium_count'] > 0 %}
+                    <span class="severity-pill sev-medium">Medium</span>
+                  {% elif scan['low_count'] > 0 %}
+                    <span class="severity-pill sev-low">Low</span>
+                  {% else %}
+                    <span class="severity-pill sev-safe">Clean</span>
+                  {% endif %}
+                </td>
+                <td><span class="status-pill status-completed"><span class="dot"></span>{{ scan['scan_status'] }}</span></td>
+                <td class="text-end">
+                  <a href="{{ url_for('scan_results', scan_id=scan['id']) }}" class="btn btn-sm btn-outline-accent">View</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="empty-table-cell">
+                  <div class="empty-inline">
+                    <i class="bi bi-inbox"></i>
+                    <span>No scans yet. <a href="{{ url_for('upload') }}" class="link-accent">Upload a Python file</a> to start.</span>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent findings -->
+<div class="panel-card">
+  <div class="panel-card-header">
+    <div>
+      <p class="panel-kicker">LATEST DETECTIONS</p>
+      <h3 class="panel-title">Recent Vulnerability Findings</h3>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table app-table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Vulnerability</th>
+          <th>Severity</th>
+          <th>File</th>
+          <th>Line</th>
+          <th>Detected</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if recent_findings %}
+          {% for f in recent_findings %}
+          <tr>
+            <td class="fw-medium">{{ f['vulnerability_name'] }}</td>
+            <td><span class="severity-pill sev-{{ f['severity']|lower }}">{{ f['severity'] }}</span></td>
+            <td class="text-muted-soft">{{ f['filename'] }}</td>
+            <td><code class="line-code">Line {{ f['line_number'] }}</code></td>
+            <td class="text-muted-soft">{{ f['scan_date'] | format_dt }}</td>
+            <td class="text-end"><a href="{{ url_for('scan_results', scan_id=f['scan_id']) }}" class="btn btn-sm btn-outline-accent">Details</a></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="empty-table-cell">
+              <div class="empty-inline">
+                <i class="bi bi-shield-check"></i>
+                <span>No findings to display. Scan a file to see detected vulnerabilities here.</span>
+              </div>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  window.SCA_CHART_DATA = {{ chart_data | tojson }};
+</script>
+{% endblock %}

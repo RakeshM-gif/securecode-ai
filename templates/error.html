@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | {{ app_name }}{% endblock %}
+{% block page_title %}Error{% endblock %}
+
+{% block content %}
+<div class="empty-state-panel panel-card">
+  <div class="empty-icon error-icon"><i class="bi bi-exclamation-triangle"></i></div>
+  <p class="error-code">{{ code }}</p>
+  <h2 class="empty-title">Something went wrong</h2>
+  <p class="empty-text">{{ message }}</p>
+  <div class="mt-3">
+    {% if current_user %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-accent"><i class="bi bi-grid-1x2 me-2"></i>Go to Dashboard</a>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="btn btn-accent"><i class="bi bi-box-arrow-in-right me-2"></i>Go to Login</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

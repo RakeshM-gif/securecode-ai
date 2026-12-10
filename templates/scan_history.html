@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Scan History | {{ app_name }}{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+
+{% block content %}
+<div class="page-intro-row">
+  <div>
+    <p class="section-kicker">RECORDS</p>
+    <h2 class="section-title">Previous scan reports</h2>
+    <p class="section-subtitle">Review previously scanned files, vulnerability counts, and open detailed reports.</p>
+  </div>
+  <div class="page-intro-actions">
+    <a href="{{ url_for('upload') }}" class="btn btn-accent"><i class="bi bi-cloud-arrow-up me-2"></i>New Scan</a>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-card-header">
+    <div>
+      <p class="panel-kicker">SCAN LOG</p>
+      <h3 class="panel-title">All Scans</h3>
+    </div>
+    <span class="panel-count">{{ scans|length }} scan(s)</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table app-table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Scan ID</th>
+          <th>Filename</th>
+          <th>Date</th>
+          <th>Total</th>
+          <th>C</th>
+          <th>H</th>
+          <th>M</th>
+          <th>L</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if scans %}
+          {% for scan in scans %}
+          <tr>
+            <td class="text-muted-soft">#{{ scan['id'] }}</td>
+            <td>
+              <div class="file-cell">
+                <i class="bi bi-file-earmark-code file-cell-icon"></i>
+                <span class="file-name" title="{{ scan['filename'] }}">{{ scan['filename'] }}</span>
+              </div>
+            </td>
+            <td class="text-muted-soft">{{ scan['scan_date'] | format_dt }}</td>
+            <td><span class="count-pill">{{ scan['total_vulnerabilities'] }}</span></td>
+            <td><span class="sev-mini sev-critical">{{ scan['critical_count'] }}</span></td>
+            <td><span class="sev-mini sev-high">{{ scan['high_count'] }}</span></td>
+            <td><span class="sev-mini sev-medium">{{ scan['medium_count'] }}</span></td>
+            <td><span class="sev-mini sev-low">{{ scan['low_count'] }}</span></td>
+            <td class="fw-medium">{{ scan['risk_score'] }}</td>
+            <td><span class="status-pill status-completed"><span class="dot"></span>{{ scan['scan_status'] }}</span></td>
+            <td class="text-end">
+              <div class="table-actions">
+                <a href="{{ url_for('scan_results', scan_id=scan['id']) }}" class="btn btn-sm btn-outline-accent" title="View results">
+                  <i class="bi bi-eye"></i><span class="d-none d-md-inline ms-1">View</span>
+                </a>
+                <a href="{{ url_for('download_report', scan_id=scan['id']) }}" class="btn btn-sm btn-outline-soft" title="Download PDF">
+                  <i class="bi bi-download"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="11" class="empty-table-cell">
+              <div class="empty-inline">
+                <i class="bi bi-clock-history"></i>
+                <span>No scan history yet. Run your first scan from the <a href="{{ url_for('upload') }}" class="link-accent">Scan Code</a> page.</span>
+              </div>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

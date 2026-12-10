@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Register | {{ app_name }}{% endblock %}
+{% block page_title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card panel-card">
+    <div class="auth-card-header">
+      <div class="auth-icon"><i class="bi bi-person-plus-fill"></i></div>
+      <p class="auth-eyebrow">NEW ACCOUNT</p>
+      <h2 class="auth-title">Create your SecureCode AI account</h2>
+      <p class="auth-subtitle">Register to start scanning Python source code for security vulnerabilities.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}" class="auth-form" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-person"></i>
+          <input type="text" class="form-control app-input" id="username" name="username" placeholder="Choose a username" value="{{ username or '' }}" required autocomplete="username" minlength="3" maxlength="30">
+        </div>
+        <div class="form-hint">3-30 characters. Letters, numbers, hyphens, underscores.</div>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-envelope"></i>
+          <input type="email" class="form-control app-input" id="email" name="email" placeholder="you@example.com" value="{{ email or '' }}" required autocomplete="email">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-lock"></i>
+          <input type="password" class="form-control app-input" id="password" name="password" placeholder="Create a password" required autocomplete="new-password" minlength="8">
+        </div>
+        <div class="form-hint">Minimum 8 characters.</div>
+      </div>
+      <div class="mb-3">
+        <label for="confirm_password" class="form-label">Confirm Password</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-shield-lock"></i>
+          <input type="password" class="form-control app-input" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required autocomplete="new-password" minlength="8">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-accent w-100 mt-2">
+        <i class="bi bi-person-check me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Already have an account? <a href="{{ url_for('login') }}" class="link-accent">Sign in</a></p>
+    </div>
+  </div>
+
+  <div class="auth-side-panel">
+    <div class="auth-side-inner">
+      <p class="side-kicker">SECURECODE AI</p>
+      <h3 class="side-title">Built for practical cybersecurity learning and code review.</h3>
+      <ul class="side-feature-list">
+        <li><i class="bi bi-check2-circle"></i><span>Detect hardcoded secrets and unsafe functions</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Identify SQL injection patterns and weak crypto</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Get line-level findings and fix recommendations</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Track scan history and export PDF reports</span></li>
+      </ul>
+      <div class="side-note">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>Use test/sample code only. Do not upload sensitive production secrets.</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
